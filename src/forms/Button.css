@@ -148,6 +148,8 @@ button,
   border-radius: var(--radius);
   text-decoration: none;
   position: relative;
+  /* prevent mobile zooming on double tap */
+  touch-action: manipulation;
 
   &:hover {
     --color: var(--color-bg-cta-hover, var(--color-bg-cta));
