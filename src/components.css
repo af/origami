@@ -14,6 +14,9 @@
 @import url("./popovers/Toggletip.css") layer(ori-components);
 @import url("./popovers/Toast.css") layer(ori-components);
 
+/* TODO: don't include by default */
+@import url("./extras/Scrollspy.css") layer(ori-components);
+
 @import url("./misc/Alert.css") layer(ori-components);
 @import url("./misc/Badge.css") layer(ori-components);
 @import url("./misc/Eyebrow.css") layer(ori-components);

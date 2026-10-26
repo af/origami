@@ -66,6 +66,11 @@ const getDocPageFromPath = (filepath: string) => {
     markdown = content.trim()
   } else {
     const commentMatch = commentDocRegex.exec(content)
+    // Uppercased files are components and must have a document comment that matches the regex,
+    // otherwise error out
+    if (!commentMatch && /^[A-Z]/.test(filepath.split('/').pop() ?? '')) {
+      throw new Error(`${filepath}: missing doc comment (must start with /** and end with **/)`)
+    }
     markdown = commentMatch?.[1].trim()
     attrsSection = renderAttrsSection(extractFileEntries(`./src/${filepath}`))
   }
@@ -101,6 +106,7 @@ const NAV_GROUPS: Record<string, string> = {
   forms: 'Forms',
   popovers: 'Popovers',
   misc: 'Misc',
+  extras: 'Extras',
 }
 
 // Build the sidebar markup (grouped by src/ dir) and splice it into index.html
@@ -110,7 +116,9 @@ const injectNav = (pages: DocPage[]) => {
   // Root-level pages (e.g. Index.md, the landing page) aren't sidebar entries
   const navPages = pages.filter((p) => p.name.includes('/'))
   const byDir = Map.groupBy(navPages, (p) => p.name.split('/')[0])
-  const dirs = [...new Set([...Object.keys(NAV_GROUPS), ...byDir.keys()])].filter((d) => byDir.has(d))
+  const dirs = [...new Set([...Object.keys(NAV_GROUPS), ...byDir.keys()])].filter((d) =>
+    byDir.has(d),
+  )
   const titleCase = (s: string) => s[0].toUpperCase() + s.slice(1)
 
   const nav = dirs
@@ -125,10 +133,7 @@ const injectNav = (pages: DocPage[]) => {
 
   const path = './site/index.html'
   const html = fs.readFileSync(path, 'utf-8')
-  const next = html.replace(
-    /( *<!-- nav:start[^]*?-->\n)[^]*?( *<!-- nav:end -->)/,
-    `$1${nav}\n$2`,
-  )
+  const next = html.replace(/( *<!-- nav:start[^]*?-->\n)[^]*?( *<!-- nav:end -->)/, `$1${nav}\n$2`)
   if (next !== html) fs.writeFileSync(path, next)
 }
 
@@ -157,6 +162,12 @@ if (import.meta.main) writeDocPages()
 // TODO: this is inefficient; should only build the changed file, not everything
 if (process.env.NODE_ENV !== 'production') {
   fs.watch('./src', { recursive: true }, (_event, filename) => {
-    if (filename?.endsWith('.css') || filename?.endsWith('.md')) writeDocPages()
+    if (!filename?.endsWith('.css') && !filename?.endsWith('.md')) return
+    // Log instead of throwing so a bad edit doesn't kill the dev server
+    try {
+      writeDocPages()
+    } catch (err) {
+      console.error(err)
+    }
   })
 }
