@@ -6,8 +6,13 @@
   toggletip-i:popover-open {
     display: block;
     position: fixed;
+    /* clear UA popover styles (inset: 0; margin: auto), which otherwise center the
+     * popover between the anchor edge and the opposite viewport edge */
+    inset: auto;
+    margin: 0;
+    /* make the invoker the default anchor, so the popover follows it on scroll */
+    position-anchor: auto;
     top: anchor(bottom);
-    bottom: auto;
 
     color: var(--color-fg-primary);
     border: none;
