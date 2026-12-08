@@ -97,4 +97,9 @@
     /* biome-ignore lint/correctness/noUnknownProperty: new-ish property */
     interest-delay: 0.15s;
   }
+
+  /* change default outline style to match theme */
+  :focus-visible {
+    outline: 2px solid var(--color-bg-cta-hover);
+  }
 }
